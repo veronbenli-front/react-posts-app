@@ -1,0 +1,9 @@
+.myBtn {
+    padding: 5px 15px;
+    border: 1px solid #42b983;
+    background: transparent;
+    color: #42b983;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 14px;
+}
