@@ -1,4 +1,4 @@
-import React, { useState,useRef} from 'react';
+import React, { useMemo,useState,useRef} from 'react';
 import Counter from './components/Counter';
 import './css/App.css';
 import Postitems from './components/Postitems';
@@ -20,19 +20,18 @@ function App() {
 
 	const [selectedSort,setSelectedSort] = useState('')
 	const [searchQuery, setSearchQuery] = useState('')
-	const sortedPosts = getSortedPosts()
 
-	function getSortedPosts() {
+	const sortedPosts = useMemo(() => {
 		console.log(selectedSort)
 		if(selectedSort) {
 			return [...posts].sort((a, b) => a[selectedSort].localeCompare(b[selectedSort]))
 		}
 		return posts
-	}
+	}, [selectedSort, posts])
 
-	const handleSortChange = (sort) => {
-		setSelectedSort(sort)
-	}
+	// const handleSortChange = (sort) => {
+	// 	setSelectedSort(sort)
+	// }
 
 
 	const removePost = (post) => {
@@ -43,11 +42,11 @@ function App() {
 		setPost([...posts, post])
 	}
 
-	// const sortedPosts = (sort) => {
-	// 	setSelectedSort(sort)
-	// 	setPost([...posts].sort((a, b) => a[sort].localeCompare(b[sort])))
-	// 	return posts
-	// }
+	const sortPosts = (sort) => {
+		setSelectedSort(sort)
+		// setPost([...posts].sort((a, b) => a[sort].localeCompare(b[sort])))
+		// return posts
+	}
 
 	return (
 		<div className='App'>
@@ -64,7 +63,7 @@ function App() {
 			<div>
 				<MySelect 
 					value={selectedSort}
-					onChange={handleSortChange}	
+					onChange={sortPosts}	
 					options={[
 						{name:"По названию",value:"title"},
 						{name:"По описанию",value:"body"}
