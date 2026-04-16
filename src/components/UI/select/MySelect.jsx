@@ -6,7 +6,7 @@ const MySelect = ({ options, defaultOption, value, onChange }) => {
     return (
         <select
             value={value}
-            onChange={event => onChange(event.target.value)} 
+            onChange={e => onChange(e.target.value)}
             className={classes.select}
         >
             <option disabled>{defaultOption}</option>

@@ -7,6 +7,7 @@ import MyButton from './components/UI/button/MyButton';
 import MyInput from './components/UI/input/MyInput';
 import PostForm from './components/PostForm';
 import MySelect from './components/UI/select/MySelect';
+import PostFilter from './components/PostFilter';
 
 function App() {
 
@@ -18,21 +19,23 @@ function App() {
 		]
 	)
 
-	const [selectedSort,setSelectedSort] = useState('')
-	const [searchQuery, setSearchQuery] = useState('')
+	const [filter,setFilter] = useState({
+		sort:'',
+		query:''
+	})
 
 	const sortedPosts = useMemo(() => {
-		console.log(selectedSort)
-		if(selectedSort) {
-			return [...posts].sort((a, b) => a[selectedSort].localeCompare(b[selectedSort]))
+		console.log(filter.sort)
+		if(filter.sort) {
+			return [...posts].sort((a, b) => a[filter.sort].localeCompare(b[filter.sort]))
 		}
 		return posts
-	}, [selectedSort, posts])
+	}, [filter.sort, posts])
 
-	// const handleSortChange = (sort) => {
-	// 	setSelectedSort(sort)
-	// }
-
+	const sortedAndSearchedPosts = useMemo(() => {
+		return sortedPosts.filter(post => post.title.toLowerCase().includes(filter.query.toLowerCase()))
+	}, [filter.query, sortedPosts])
+	
 
 	const removePost = (post) => {
 		setPost(posts.filter(p => p.id !== post.id))
@@ -42,40 +45,20 @@ function App() {
 		setPost([...posts, post])
 	}
 
-	const sortPosts = (sort) => {
-		setSelectedSort(sort)
-		// setPost([...posts].sort((a, b) => a[sort].localeCompare(b[sort])))
-		// return posts
-	}
-
 	return (
 		<div className='App'>
 			<PostForm create={createPost}/>
 			<hr style={{margin:"15px 0"}} />
-			<div>
-				<MyInput 
-					type="text" 
-					placeholder="Поиск"
-					value={searchQuery}
-					onChange={(e) => setSearchQuery(e.target.value)}
-				/>
-			</div>
-			<div>
-				<MySelect 
-					value={selectedSort}
-					onChange={sortPosts}	
-					options={[
-						{name:"По названию",value:"title"},
-						{name:"По описанию",value:"body"}
-					]}
-					defaultOption="Сортировка по"
-				/>
-			</div>
-			{
-				posts.length === 0 
+			<PostFilter 
+				filter={filter}
+				setFilter={setFilter}
+			/>
+			<Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Мои пиписьки" />
+			{/* {
+				sortedAndSearchedPosts.length === 0 
 				? <h1>Посты не найдены</h1> 
-				: <Postlist remove={removePost} posts={sortedPosts} title="Мои пиписьки" />
-			}
+				: 
+			} */}
 		</div>
 	);
 }
