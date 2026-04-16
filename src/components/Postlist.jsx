@@ -1,5 +1,6 @@
 import React from 'react'
 import Postitems from './Postitems'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const Postlist = ({ posts, title, remove }) => {
 
@@ -14,10 +15,19 @@ const Postlist = ({ posts, title, remove }) => {
     return (
         <div>
             <h1 style={{ textAlign: 'center' }}>{title}</h1>
-            {posts.map((post, index) => (
-                <Postitems remove={remove} number={index + 1} key={post.id} post={post} />
-            ))
-            }
+            <AnimatePresence>
+                {posts.map((post, index) => (
+                    <motion.div
+                        key={post.id}
+                        initial={{ x: -350, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        exit={{ x: -150, opacity: 0 }}
+                        transition={{ duration: 0.5 }}
+                    >
+                        <Postitems remove={remove} number={index + 1} post={post} />
+                    </motion.div>
+                ))}
+            </AnimatePresence>
         </div>
     )
 }
