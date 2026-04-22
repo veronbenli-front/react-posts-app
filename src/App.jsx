@@ -10,21 +10,32 @@ import PostService from './API/PostService';
 import Loader from './components/UI/Loader/Loader';
 import { div } from 'framer-motion/client';
 import { useFetching } from './hooks/useFetching';
+import getPages, { getPageArray } from './components/utils/pages';
+import Pagination from './components/UI/pagination/Pagination';
 
 function App() {
 
 	const [posts,setPost]=useState([])
 	const [filter,setFilter] = useState({sort:'',query:''})
 	const [modal,setModal] = useState(false)
+	const [totalPages,setTotalPages] = useState(0)
+	const [page,setPage] = useState(1)
+	const [limit,setLimit] = useState(10)
+	
 	const sortedAndSearchedPosts = usePosts(posts, filter.sort, filter.query)
+	const pageArray = getPageArray(totalPages)
+
+	
 	const [fetchPosts,isLoading,error] = useFetching(async () => {
-		const posts = await PostService.getAll();
-		setPost(posts);
+		const response = await PostService.getAll(limit, page);
+		setPost(response.data);
+		const totalCount = response.headers['x-total-count'];
+		setTotalPages(getPages(totalCount, limit));
 	});
 
 	useEffect(() => {
 		fetchPosts();
-	}, []);
+	}, [page]);
 
 	const createPost = (post) => {
 		setPost([...posts, post])
@@ -33,6 +44,10 @@ function App() {
 
 	const removePost = (post) => {
 		setPost(posts.filter(p => p.id !== post.id))
+	}
+
+	const changePage = (page) => {
+		setPage(page)
 	}
 
 	return (
@@ -52,6 +67,11 @@ function App() {
 			{isLoading ? <div style={{marginTop: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center'}}><Loader/></div>:
 			<Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Мои пиписьки" />
 			}
+			<Pagination 
+				page={page}
+				totalPages={totalPages}
+				changePage={changePage}
+			/>
 		</div>
 	);
 }

@@ -37,6 +37,34 @@
   gap: 10px;
 }
 
+.page__wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.page__number {
+  cursor: pointer;
+  margin: 5px;
+  padding: 5px 10px;
+  border: 1px solid teal;
+  border-radius: 5px;
+}
+
+.page__number:hover {
+  background: teal;
+  color: white;
+}
+
+.page__current {
+  cursor: pointer;
+  margin: 5px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 2px solid orange;
+}
+
 
 /* Framer Motion handles animations now - old CSS transitions removed */
 
