@@ -9,6 +9,7 @@ import { usePosts } from './hooks/usePost';
 import PostService from './API/PostService';
 import Loader from './components/UI/Loader/Loader';
 import { div } from 'framer-motion/client';
+import { useFetching } from './hooks/useFetching';
 
 function App() {
 
@@ -16,7 +17,10 @@ function App() {
 	const [filter,setFilter] = useState({sort:'',query:''})
 	const [modal,setModal] = useState(false)
 	const sortedAndSearchedPosts = usePosts(posts, filter.sort, filter.query)
-	const [isPostLoading,setIsPostLoading] = useState(false)
+	const [fetchPosts,isLoading,error] = useFetching(async () => {
+		const posts = await PostService.getAll();
+		setPost(posts);
+	});
 
 	useEffect(() => {
 		fetchPosts();
@@ -25,13 +29,6 @@ function App() {
 	const createPost = (post) => {
 		setPost([...posts, post])
 		setModal(false)
-	}
-
-	async function fetchPosts() {
-		setIsPostLoading(true);
-		const posts = await PostService.getAll();
-		setPost(posts);
-		setIsPostLoading(false);
 	}
 
 	const removePost = (post) => {
@@ -51,7 +48,8 @@ function App() {
 				filter={filter}
 				setFilter={setFilter}
 			/>
-			{isPostLoading ? <div style={{marginTop: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center'}}><Loader/></div>:
+			{error && <h1>Произошла ошибка {error}</h1>}
+			{isLoading ? <div style={{marginTop: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center'}}><Loader/></div>:
 			<Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Мои пиписьки" />
 			}
 		</div>
