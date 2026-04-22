@@ -65,7 +65,7 @@ function App() {
 			/>
 			{error && <h1>Произошла ошибка {error}</h1>}
 			{isLoading ? <div style={{marginTop: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center'}}><Loader/></div>:
-			<Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Мои пиписьки" />
+			<Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Список постов" />
 			}
 			<Pagination 
 				page={page}
