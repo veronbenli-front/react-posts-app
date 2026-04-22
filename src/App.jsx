@@ -1,48 +1,41 @@
-import React, { useMemo,useState,useRef} from 'react';
-import Counter from './components/Counter';
+import React, { useMemo,useState,useRef,useEffect} from 'react';
 import './css/App.css';
-import Postitems from './components/Postitems';
 import Postlist from './components/Postlist';
 import MyButton from './components/UI/button/MyButton';
-import MyInput from './components/UI/input/MyInput';
 import PostForm from './components/PostForm';
-import MySelect from './components/UI/select/MySelect';
 import PostFilter from './components/PostFilter';
 import MyModal from './components/UI/MyModal/MyModal';
+import { usePosts } from './hooks/usePost';
+import PostService from './API/PostService';
+import Loader from './components/UI/Loader/Loader';
+import { div } from 'framer-motion/client';
 
 function App() {
 
-	const [posts,setPost]=useState(
-		[
-			{id:1,title:"Пиписька 1",body:"явно про пипиську"},
-			{id:2,title:"Пиписька 2",body:"Очень много писек"},
-			{id:3,title:"Пиписька 3",body:"А это вообще хуета"}
-		]
-	)
-
+	const [posts,setPost]=useState([])
 	const [filter,setFilter] = useState({sort:'',query:''})
 	const [modal,setModal] = useState(false)
+	const sortedAndSearchedPosts = usePosts(posts, filter.sort, filter.query)
+	const [isPostLoading,setIsPostLoading] = useState(false)
 
-	const sortedPosts = useMemo(() => {
-		console.log(filter.sort)
-		if(filter.sort) {
-			return [...posts].sort((a, b) => a[filter.sort].localeCompare(b[filter.sort]))
-		}
-		return posts
-	}, [filter.sort, posts])
-
-	const sortedAndSearchedPosts = useMemo(() => {
-		return sortedPosts.filter(post => post.title.toLowerCase().includes(filter.query.toLowerCase()))
-	}, [filter.query, sortedPosts])
-	
-
-	const removePost = (post) => {
-		setPost(posts.filter(p => p.id !== post.id))
-	}
+	useEffect(() => {
+		fetchPosts();
+	}, []);
 
 	const createPost = (post) => {
 		setPost([...posts, post])
 		setModal(false)
+	}
+
+	async function fetchPosts() {
+		setIsPostLoading(true);
+		const posts = await PostService.getAll();
+		setPost(posts);
+		setIsPostLoading(false);
+	}
+
+	const removePost = (post) => {
+		setPost(posts.filter(p => p.id !== post.id))
 	}
 
 	return (
@@ -58,12 +51,9 @@ function App() {
 				filter={filter}
 				setFilter={setFilter}
 			/>
+			{isPostLoading ? <div style={{marginTop: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center'}}><Loader/></div>:
 			<Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Мои пиписьки" />
-			{/* {
-				sortedAndSearchedPosts.length === 0 
-				? <h1>Посты не найдены</h1> 
-				: 
-			} */}
+			}
 		</div>
 	);
 }
