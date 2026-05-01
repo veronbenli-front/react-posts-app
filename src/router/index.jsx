@@ -2,8 +2,9 @@ import Posts from "../pages/Posts";
 import About from "../pages/About";
 import PostIdPage from "../pages/PostIdPage";
 import Error from "../pages/Error";
+import Login from "../pages/Login";
 
-export const routes = [
+export const privateRoutes = [
     {
         path: '/about',
         element: <About />,
@@ -21,7 +22,15 @@ export const routes = [
     },
     {
         path: '/error',
-        element: <Error/>,
+        element: <Error />,
+        exact: true
+    }
+]
+
+export const publicRoutes = [
+    {
+        path: '/login',
+        element: <Login />,
         exact: true
     }
 ]
