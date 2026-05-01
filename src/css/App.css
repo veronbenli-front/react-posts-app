@@ -65,6 +65,32 @@
   border: 2px solid orange;
 }
 
+.navbar {
+  height: 50px;
+  width: 100vw;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  background-color: #e2e2e2;
+  padding-right: 20px;
+}
+
+.navbar__link {
+  text-decoration: none;
+  color: black;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid teal;
+  transition: all 0.3s;
+
+  &:hover {
+    background: teal;
+    color: white;
+  }
+}
+
 
 /* Framer Motion handles animations now - old CSS transitions removed */
 
