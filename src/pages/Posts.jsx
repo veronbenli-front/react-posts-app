@@ -11,8 +11,11 @@ import Loader from '../components/UI/Loader/Loader';
 import { useFetching } from '../hooks/useFetching';
 import getPages, { getPageArray } from '../components/utils/pages';
 import Pagination from '../components/UI/pagination/Pagination';
+import { useObserver } from '../hooks/useObserver';
+import MySelect from '../components/UI/select/MySelect';
 
 function Posts() {
+    const lastElement = useRef()
 
     const [posts, setPost] = useState([])
     const [filter, setFilter] = useState({ sort: '', query: '' })
@@ -27,14 +30,20 @@ function Posts() {
 
     const [fetchPosts, isLoading, error] = useFetching(async () => {
         const response = await PostService.getAll(limit, page);
-        setPost(response.data);
+        setPost([...posts, ...response.data]);
         const totalCount = response.headers['x-total-count'];
         setTotalPages(getPages(totalCount, limit));
     });
 
+    useObserver(lastElement, () => {
+        if (page < totalPages) {
+            setPage(page + 1);
+        }
+    }, page < totalPages, isLoading);
+
     useEffect(() => {
         fetchPosts();
-    }, [page]);
+    }, [page, limit]);
 
     const createPost = (post) => {
         setPost([...posts, post])
@@ -61,10 +70,14 @@ function Posts() {
             <PostFilter
                 filter={filter}
                 setFilter={setFilter}
+                limit={limit}
+                setLimit={setLimit}
             />
             {error && <h1>Произошла ошибка {error}</h1>}
-            {isLoading ? <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}><Loader /></div> :
-                <Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Список постов" />
+            <Postlist remove={removePost} posts={sortedAndSearchedPosts} title="Список постов" />
+            <div ref={lastElement} style={{ height: '20px', background: 'red' }}></div>
+            {isLoading &&
+                <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}><Loader /></div>
             }
             <Pagination
                 page={page}
