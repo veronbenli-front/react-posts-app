@@ -12,7 +12,7 @@
 }
 
 .App {
-  width: 800px;
+  width: 900px;
 }
 
 .post {
@@ -63,6 +63,51 @@
   padding: 5px 10px;
   border-radius: 5px;
   border: 2px solid orange;
+}
+
+.post__open {
+  font-size: 26px;
+  color: black;
+  margin-top: 30px;
+}
+
+.post__open p {
+  margin: auto;
+  margin-top: 10px;
+  display: block;
+  width: 800px;
+  min-height: 250px;
+  border: 1px solid teal;
+  border-radius: 5px;
+  padding: 10px;
+}
+
+.post__comments {
+  border: 1px solid teal;
+  border-radius: 5px;
+  padding: 10px;
+  text-align: left;
+}
+
+.post__comments div {
+  margin-top: 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.9);
+  padding: 20px;
+}
+
+.post__comments div h3 {
+  color: teal;
+}
+
+.post__comments div span {
+  margin-top: 30px;
+  color: gray;
+}
+
+.post__comments div p {
+  margin-top: 30px;
+  color: black;
 }
 
 .navbar {
